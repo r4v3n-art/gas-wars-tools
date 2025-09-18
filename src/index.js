@@ -1,3 +1,15 @@
+/**
+ * Gas Wars SVG Viewer - Print & Plot Tools
+ * 
+ * Gas Wars project and artwork © Jack Butcher / Vizualize Value. All rights reserved.
+ * 
+ * This tool is designed to work with the "Gas Wars" collection released on Art Blocks Curated.
+ * The original Gas Wars concept, artwork, and code are the intellectual property of 
+ * Jack Butcher and Vizualize Value.
+ * 
+ * Tool implementation for printing and plotting by r4v3n-art.
+ */
+
 import { Artifact } from './Artifact.js';
 import { generateRandomHash, extractSVGFromScene, checkAircraftSurvived, renderWireframeForPrint, extractMarkingsForPlot } from './utils/helpers.js';
 import { AxiDrawPlotter } from './utils/axidraw.js';

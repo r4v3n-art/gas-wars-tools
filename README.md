@@ -2,6 +2,14 @@
 
 A modular viewer for the Gas Wars Art Blocks project with SVG extraction capabilities for plotting.
 
+## Copyright Notice
+
+**Gas Wars project and artwork © Jack Butcher / Vizualize Value. All rights reserved.**
+
+This tool is designed to work with the "Gas Wars" collection released on Art Blocks Curated. The original Gas Wars concept, artwork, and code are the intellectual property of Jack Butcher and Vizualize Value.
+
+This repository contains implementation utilities for printing and plotting Gas Wars artworks, created by r4v3n-art.
+
 ## Features
 
 - **Modular Architecture**: Clean separation of concerns with ES6 modules
@@ -159,7 +167,11 @@ Real-time mesh deformation with configurable damage levels and hole creation.
 
 ## License
 
-MIT License - Feel free to modify and use for your own projects.
+**Gas Wars project and artwork © Jack Butcher / Vizualize Value. All rights reserved.**
+
+The printing and plotting tools in this repository are provided for educational and personal use with legally owned Gas Wars NFTs. See the LICENSE file for full details.
+
+Tool implementation © 2025 r4v3n-art
 
 ## Original Art Blocks Project
 

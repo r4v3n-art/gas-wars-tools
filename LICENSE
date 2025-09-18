@@ -1,0 +1,42 @@
+Gas Wars Print & Plot Tools
+============================
+
+Gas Wars Project Copyright Notice
+----------------------------------
+
+The "Gas Wars" project, including all artwork, concept, and original code, 
+is the intellectual property of Jack Butcher and Vizualize Value.
+
+© Jack Butcher / Vizualize Value. All rights reserved.
+
+The Gas Wars collection was originally released on Art Blocks Curated.
+This includes but is not limited to:
+- The Gas Wars artwork generation algorithm
+- Visual design and artistic concept
+- Original JavaScript implementation
+- Fighter aircraft data and collision detection
+- All related intellectual property
+
+Tool Implementation License
+---------------------------
+
+The printing and plotting tools contained in this repository (gas-wars-tools)
+are implementation utilities designed to work with the Gas Wars collection.
+
+These tools are provided for educational and personal use with legally owned
+Gas Wars NFTs. Commercial use or redistribution of the Gas Wars artwork or
+core algorithms is prohibited without explicit permission from Jack Butcher
+and Vizualize Value.
+
+Tool implementation © 2025 r4v3n-art
+
+Disclaimer
+----------
+
+This tool is not affiliated with, endorsed by, or sponsored by Jack Butcher,
+Vizualize Value, or Art Blocks. It is an independent tool created to enhance
+the experience of Gas Wars NFT owners who wish to create physical prints
+and plots of their owned artworks.
+
+Users are responsible for ensuring they have proper rights to any Gas Wars
+artwork they choose to print or plot using these tools.
