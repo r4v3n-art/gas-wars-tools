@@ -1,0 +1,25 @@
+{
+  "name": "gas-wars-svg-viewer",
+  "version": "1.0.0",
+  "description": "Modular viewer for Gas Wars Art Blocks project with SVG extraction",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve": "http-server dist -p 8080"
+  },
+  "dependencies": {
+    "three": "^0.167.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "http-server": "^14.1.1"
+  },
+  "keywords": ["three.js", "generative-art", "art-blocks", "svg-extraction", "webgl"],
+  "author": "",
+  "license": "MIT"
+}
+
+

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Wars SVG Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #f0f0f0;
+            overflow: hidden;
+        }
+
+        #app {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        #controls h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        #controls button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            margin: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 11px;
+        }
+
+        #controls button:hover {
+            background: #555;
+        }
+
+        #controls button:active {
+            background: #222;
+        }
+
+        #controls .button-group {
+            margin: 8px 0;
+        }
+
+        #metadata {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-size: 11px;
+            line-height: 1.3;
+            max-width: 250px;
+        }
+
+        #metadata h4 {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        #metadata .meta-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+        }
+
+        #metadata .meta-label {
+            font-weight: bold;
+        }
+
+        /* SVG output styles moved to main canvas toggle */
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="canvas-container">
+            <!-- SVG Preview Container (initially hidden) -->
+            <div id="svg-preview-main" style="display: none; width: 100%; height: 100%; background: white; overflow: auto; position: absolute; top: 0; left: 0; z-index: 10; padding: 20px; box-sizing: border-box;">
+                <!-- SVG content will be inserted here -->
+            </div>
+            
+            <!-- Print Page (initially hidden) -->
+            <div id="print-page" style="display: none; width: 100%; height: 100%; background: white; position: absolute; top: 0; left: 0; z-index: 15; padding: 40px; box-sizing: border-box; text-align: center;">
+                <h2 style="margin: 0 0 20px 0; color: #333;">Step 1: Print Wireframe</h2>
+                <p style="margin: 0 0 30px 0; color: #666; font-size: 14px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    Print the aircraft wireframe below on regular letter-size paper (8.5" x 11"). 
+                    This will serve as the background for plotting the battle damage markings.
+                </p>
+                
+                <!-- Wireframe preview container -->
+                <div id="wireframe-preview" style="margin: 0 auto 30px auto; border: 2px solid #ddd; border-radius: 8px; background: white; display: inline-block; padding: 20px;">
+                    <!-- Wireframe canvas will be inserted here -->
+                </div>
+                
+                <div style="margin: 30px 0;">
+                    <button id="print-wireframe" style="background: #007bff; color: white; border: none; padding: 15px 30px; margin: 0 10px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;">🖨️ Print Wireframe</button>
+                    <button id="continue-to-plotting" style="background: #28a745; color: white; border: none; padding: 15px 30px; margin: 0 10px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;">Continue to Plotting →</button>
+                    <button id="cancel-print-plot" style="background: #6c757d; color: white; border: none; padding: 15px 30px; margin: 0 10px; border-radius: 6px; cursor: pointer; font-size: 16px;">Cancel</button>
+                </div>
+            </div>
+            
+            <!-- Plot Page (initially hidden) -->
+            <div id="plot-page" style="display: none; width: 100%; height: 100%; background: white; position: absolute; top: 0; left: 0; z-index: 15; padding: 40px; box-sizing: border-box;">
+                <h2 style="margin: 0 0 20px 0; color: #333; text-align: center;">Step 2: Plot Battle Damage</h2>
+                
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <div id="plot-instructions" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+                        <h3 style="margin: 0 0 15px 0; color: #495057;">Setup Instructions:</h3>
+                        <ol style="margin: 0; padding-left: 20px; color: #6c757d; line-height: 1.6;">
+                            <li>Place the printed wireframe paper in your AxiDraw plotter</li>
+                            <li>Align the paper carefully with the plotter's coordinate system</li>
+                            <li>Load the appropriate pen colors (black for hits, red for critical hits)</li>
+                            <li>Connect your AxiDraw plotter if not already connected</li>
+                        </ol>
+                    </div>
+                    
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div id="plot-status" style="margin: 0 0 20px 0; padding: 15px; border-radius: 6px; background: #e9ecef; color: #495057; font-weight: bold;">
+                            AxiDraw Status: Checking connection...
+                        </div>
+                        
+                        <button id="connect-axidraw-plot" style="background: #007bff; color: white; border: none; padding: 15px 30px; margin: 0 10px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;">🔌 Connect AxiDraw</button>
+                        <button id="start-plotting" style="background: #28a745; color: white; border: none; padding: 15px 30px; margin: 0 10px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;" disabled>🖋️ Start Plotting</button>
+                        <button id="cancel-plotting" style="background: #6c757d; color: white; border: none; padding: 15px 30px; margin: 0 10px; border-radius: 6px; cursor: pointer; font-size: 16px;">Cancel</button>
+                    </div>
+                    
+                    <!-- Progress and controls will be shown here during plotting -->
+                    <div id="plot-progress" style="display: none; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px;">
+                        <h4 style="margin: 0 0 15px 0; color: #495057;">Plotting Progress:</h4>
+                        <div style="background: #e9ecef; border-radius: 3px; overflow: hidden; margin-bottom: 10px;">
+                            <div id="plot-progress-bar" style="background: #007bff; height: 10px; width: 0%; transition: width 0.3s;"></div>
+                        </div>
+                        <div id="plot-progress-text" style="font-size: 14px; color: #6c757d; text-align: center;">0%</div>
+                        
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button id="pause-plotting" style="background: #ffc107; color: black; border: none; padding: 10px 20px; margin: 0 5px; border-radius: 4px; cursor: pointer;">⏸️ Pause</button>
+                            <button id="resume-plotting" style="background: #17a2b8; color: white; border: none; padding: 10px 20px; margin: 0 5px; border-radius: 4px; cursor: pointer;" disabled>▶️ Resume</button>
+                            <button id="stop-plotting" style="background: #dc3545; color: white; border: none; padding: 10px 20px; margin: 0 5px; border-radius: 4px; cursor: pointer;">⏹️ Stop</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="controls">
+            <h3>Gas Wars Viewer</h3>
+            <div class="button-group">
+                <button id="generate-new">Generate New</button>
+                <button id="toggle-dark">Toggle Dark</button>
+                <button id="toggle-controls">Enable Controls</button>
+            </div>
+            <div class="button-group">
+                <button id="toggle-svg-view">Show SVG Preview</button>
+                <button id="download-svg">Download SVG</button>
+                <button id="print-plot" style="background: #6f42c1; color: white;">Print + Plot</button>
+                <button id="reset-view">Reset View</button>
+            </div>
+            
+            <div style="margin-top: 15px; border-top: 1px solid #ddd; padding-top: 15px;">
+                <h4 style="margin: 0 0 10px 0; font-size: 12px;">AxiDraw Plotting</h4>
+                <div class="button-group" style="margin-bottom: 10px;">
+                    <button id="connect-axidraw" style="background: #007bff; color: white;">Connect AxiDraw</button>
+                    <button id="plot-axidraw" disabled style="background: #28a745; color: white;">Plot</button>
+                </div>
+                
+                <div id="axidraw-status" style="font-size: 11px; color: #666; margin-bottom: 8px;">
+                    Status: Disconnected
+                </div>
+                
+                <div id="axidraw-progress" style="display: none;">
+                    <div style="background: #f0f0f0; border-radius: 3px; overflow: hidden; margin-bottom: 5px;">
+                        <div id="progress-bar" style="background: #007bff; height: 8px; width: 0%; transition: width 0.3s;"></div>
+                    </div>
+                    <div id="progress-text" style="font-size: 10px; color: #666;">0%</div>
+                </div>
+                
+                <div id="axidraw-controls" style="display: none;">
+                    <div class="button-group">
+                        <button id="pause-plot" style="background: #ffc107; color: black; font-size: 10px; padding: 3px 8px;">Pause</button>
+                        <button id="resume-plot" style="background: #17a2b8; color: white; font-size: 10px; padding: 3px 8px;" disabled>Resume</button>
+                        <button id="stop-plot" style="background: #dc3545; color: white; font-size: 10px; padding: 3px 8px;">Stop</button>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 8px; font-size: 10px; color: #888;">
+                    Requires Chrome/Edge browser and HTTPS
+                </div>
+                
+                <!-- Pen Change Modal -->
+                <div id="pen-change-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000;">
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                        <h3 style="margin: 0 0 20px 0; color: #333; text-align: center;">🖋️ Pen Change Required</h3>
+                        <div id="pen-change-message" style="white-space: pre-line; font-size: 13px; line-height: 1.5; color: #555; margin-bottom: 25px; font-family: system-ui, sans-serif;">
+                            <!-- Pen change instructions will appear here -->
+                        </div>
+                        <div style="text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
+                            <button id="continue-plotting" style="background: #28a745; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; margin-right: 10px;">Continue Plotting</button>
+                            <button id="cancel-plotting" style="background: #dc3545; color: white; padding: 12px 24px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer;">Cancel Plot</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 10px;">
+                <label for="shots-input">Shots (0-499):</label><br>
+                <div style="margin-top: 4px;">
+                    <input type="number" id="shots-input" min="0" max="499" value="0" style="width: 100%; padding: 4px;" readonly>
+                </div>
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 5px;">
+                    <input type="checkbox" id="random-shots" checked style="width: auto;">
+                    <label for="random-shots" style="font-size: 11px; margin: 0;">Random shots</label>
+                </div>
+                <div style="margin-top: 5px; font-size: 10px; color: #666;">
+                    Uncheck to enter specific shot count
+                </div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <label for="hash-input">Hash:</label><br>
+                <div style="margin-top: 4px;">
+                    <input type="text" id="hash-input" placeholder="0x1234567890abcdef..." style="width: 100%; font-family: 'Courier New', monospace; font-size: 10px; padding: 4px;" maxlength="66" readonly>
+                </div>
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 5px;">
+                    <input type="checkbox" id="random-hash" checked style="width: auto;">
+                    <label for="random-hash" style="font-size: 11px; margin: 0;">Random hash</label>
+                </div>
+                <div style="margin-top: 5px; font-size: 10px; color: #666;">
+                    Uncheck to enter custom hash for deterministic generation
+                </div>
+            </div>
+        </div>
+
+        <div id="metadata">
+            <h4>Artwork Metadata</h4>
+            <div id="metadata-content">
+                <!-- Metadata will be populated here -->
+            </div>
+        </div>
+
+        <!-- SVG output moved to main canvas toggle -->
+    </div>
+
+    <script type="module" src="/src/index.js"></script>
+</body>
+</html>
